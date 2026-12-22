@@ -1,5 +1,4 @@
 import cv2
-import numpy as np
 from .glyph_renderer import render_glyph_image
 from .binary_renderer import render_binary_image
 

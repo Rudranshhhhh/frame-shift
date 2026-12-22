@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+backend/outputs/
 .venv/
 venv/
 node_modules/
