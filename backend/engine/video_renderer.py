@@ -131,12 +131,13 @@ def render_video(source: Path, silent_output: Path, final_output: Path,
     ffprobe = shutil.which("ffprobe")
     audio_present = False
     audio_probe_succeeded = False
+    audio_probe_failed = False
     if ffprobe:
         try:
             audio_present = _probe_audio(ffprobe, source)
             audio_probe_succeeded = True
         except (OSError, subprocess.SubprocessError):
-            pass
+            audio_probe_failed = True
 
     audio_status = "ffmpeg_unavailable"
     audio_preserved = False
@@ -150,6 +151,10 @@ def render_video(source: Path, silent_output: Path, final_output: Path,
                 audio_status = "preserved"
             elif audio_probe_succeeded:
                 audio_status = "source_has_no_audio"
+            elif ffprobe is None:
+                audio_status = "ffprobe_unavailable"
+            elif audio_probe_failed:
+                audio_status = "ffprobe_failed"
             else:
                 audio_status = "audio_mux_unverified"
         except (OSError, subprocess.SubprocessError):

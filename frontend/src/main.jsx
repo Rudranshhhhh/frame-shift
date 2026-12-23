@@ -15,11 +15,20 @@ import {
 } from "lucide-react";
 import "./style.css";
 
-const API = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const API = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 const MAX_UPLOAD_BYTES = 300 * 1024 * 1024;
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"]);
 const VIDEO_EXTENSIONS = new Set(["mp4", "mov", "avi", "mkv", "webm"]);
 const ACCEPTED_FORMATS = ".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.mp4,.mov,.avi,.mkv,.webm";
+const AUDIO_STATUS_MESSAGES = {
+  preserved: "Original audio preserved.",
+  source_has_no_audio: "This source has no audio track.",
+  mux_failed_video_only: "Audio could not be preserved; the video-only export is available.",
+  ffmpeg_unavailable: "FFmpeg is unavailable; the export is video-only.",
+  ffprobe_unavailable: "ffprobe is missing from PATH. Add FFmpeg's bin folder to PATH and restart the backend to verify audio.",
+  ffprobe_failed: "ffprobe could not inspect this source. Check the video and FFmpeg installation; audio preservation is unverified.",
+  audio_mux_unverified: "Audio could not be verified; check that FFmpeg and ffprobe are installed.",
+};
 
 function mediaKind(file) {
   const extension = file.name.split(".").pop()?.toLowerCase();
@@ -247,15 +256,7 @@ function App() {
                 {result.data.frames.toLocaleString()} FRAMES · {result.data.fps} FPS · {mode.toUpperCase()} · {columns} COLUMNS
               </div>
               <p className="audio-status" role="status">
-                {result.data.audio_status === "preserved"
-                  ? "Original audio preserved."
-                  : result.data.audio_status === "source_has_no_audio"
-                    ? "This source has no audio track."
-                    : result.data.audio_status === "mux_failed_video_only"
-                      ? "Audio could not be preserved; the video-only export is available."
-                      : result.data.audio_status === "ffmpeg_unavailable"
-                        ? "FFmpeg is unavailable; the export is video-only."
-                        : "Audio could not be verified; check that FFmpeg and ffprobe are installed."}
+                {AUDIO_STATUS_MESSAGES[result.data.audio_status] || AUDIO_STATUS_MESSAGES.audio_mux_unverified}
               </p>
               <a className="download" href={videoOutputUrl} download="frameshift-reconstruction.mp4">
                 <Download size={16} /> DOWNLOAD MP4 <ArrowUpRight size={14} />

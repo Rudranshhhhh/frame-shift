@@ -1,11 +1,30 @@
+# Python caches and virtual environments
 __pycache__/
 *.py[cod]
 .pytest_cache/
-backend/outputs/
 .venv/
 venv/
+env/
+
+# Frontend dependencies and build output
 node_modules/
+frontend/dist/
 dist/
+
+# Generated media, uploads, and temporary processing data
+*.mp4
+backend/outputs/
+outputs/
+uploads/
+tmp/
+temp/
+*.tmp
+*.part
+
+# Local configuration and secrets
 .env
 .env.*
 !.env.example
+
+# Generated source archive
+/frame-shift-source.zip

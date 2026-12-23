@@ -69,7 +69,7 @@ button:disabled { cursor: not-allowed; }
 .output-head { margin-top: 28px; }
 .export-placeholder { display: flex; min-height: 90px; align-items: center; justify-content: center; gap: 12px; border: 1px solid #24272b; color: #777c83; font-size: 12px; text-align: center; }
 .result-media { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.result-media > img, .result-video { display: block; width: 100%; max-height: 520px; object-fit: contain; background: #000; border: 1px solid #24272b; }
+.result-media > img, .result-video { display: block; width: 100%; max-height: min(70vh, 720px); object-fit: contain; background: #000; border: 1px solid #24272b; }
 .result-meta { color: #9da2a8; font: 10px "DM Mono", monospace; letter-spacing: .7px; }
 .audio-status { margin: 0; color: #9da2a8; font-size: 12px; line-height: 1.5; }
 .playback-error { margin: 0; color: #ffbf78; font-size: 12px; line-height: 1.5; }
