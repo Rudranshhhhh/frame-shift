@@ -98,6 +98,12 @@ function App() {
     if (fileInput.current) fileInput.current.value = "";
   }
 
+  function uploadAnother() {
+    if (busy || !fileInput.current) return;
+    fileInput.current.value = "";
+    fileInput.current.click();
+  }
+
   function updateSetting(setter, value) {
     setter(value);
     setResult(null);
@@ -270,6 +276,11 @@ function App() {
               <Type size={20} />
               <span>{busy ? progressLabel : "The reconstructed character artwork will appear here."}</span>
             </div>
+          )}
+          {result && (
+            <button className="upload-another" type="button" onClick={uploadAnother} disabled={busy}>
+              <Upload size={15} /> UPLOAD ANOTHER MEDIA
+            </button>
           )}
           {error && <div className="error" role="alert">{error}</div>}
         </div>
