@@ -88,7 +88,7 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The frontend uses `http://127.0.0.1:8000` by default. To use another API origin, set `VITE_API_URL` before starting or building Vite. When the frontend is served from a different origin, set the backend's comma-separated `FRAMESHIFT_ALLOWED_ORIGINS` environment variable to include that frontend origin.
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). During development, the frontend defaults to `http://127.0.0.1:8000`. Set `VITE_API_BASE_URL` to use another backend origin. When the frontend is served from a different origin, set the backend's comma-separated `FRAMESHIFT_ALLOWED_ORIGINS` environment variable to include that frontend origin.
 
 Build the production frontend with:
 
@@ -96,6 +96,46 @@ Build the production frontend with:
 cd frontend
 npm run build
 ```
+
+## Deploy to Vercel and Render
+
+The frontend is a static Vite application and the API runs as a Docker web service. Deploying does not create durable video storage: completed MP4 files and download IDs are kept in the backend process/container filesystem. Render's filesystem is ephemeral, so exports can disappear on a restart, redeploy, or instance replacement. The current download model also requires requests to reach the same running backend instance; do not scale it horizontally expecting shared downloads.
+
+### Deploy the backend to Render
+
+1. Push the repository to GitHub and create a **Web Service** in Render connected to `Rudranshhhhh/frame-shift`.
+2. Select **Docker** as the runtime. Set **Root Directory** to `backend` and **Dockerfile Path** to `./Dockerfile` (relative to that root).
+3. Configure `FRAMESHIFT_ALLOWED_ORIGINS` with the exact deployed frontend origins, comma-separated and without trailing slashes, for example `https://your-frontend.vercel.app`. Add a custom domain or a specific preview origin only if needed; do not use `*`.
+4. Render provides `PORT` to web services. The container listens on it and defaults to `8000` for local runs. Do not hardcode a different port in the start command.
+5. Optionally set Render's health check path to `/api/health`. Deploy and wait for the service to become healthy. The Docker build installs `ffmpeg`/`ffprobe` and verifies that the H.264 `libx264` and AAC encoders are present.
+6. Confirm `https://<your-render-service>.onrender.com/api/health` returns a JSON status of `ok`.
+
+### Deploy the frontend to Vercel
+
+1. Import the same GitHub repository as a Vercel project.
+2. Set **Root Directory** to `frontend`.
+3. Use the Vite framework preset, build command `npm run build`, and output directory `dist`.
+4. Set `VITE_API_BASE_URL` to the full backend origin, such as `https://<your-render-service>.onrender.com` (no trailing slash). Set it for each Vercel environment you intend to use. Vite embeds this value at build time, so redeploy after changing it.
+5. Deploy. `frontend/vercel.json` sends SPA navigation paths to the Vite entry page.
+
+### Connect and verify both services
+
+1. Set Render's `FRAMESHIFT_ALLOWED_ORIGINS` to the exact Vercel production origin (and any explicitly needed custom/preview origins), save, and redeploy/restart the backend. The local development origins are allowed by default only when this variable is unset.
+2. Set Vercel's `VITE_API_BASE_URL` to the Render service origin and redeploy the frontend.
+3. Open the Vercel URL, transform an image, then upload and transform a video. Play and download the resulting MP4. Check the browser network panel for requests to the Render origin, and verify the backend health endpoint directly.
+
+The root `.env.example` contains placeholder examples only. Vercel variables belong in the Vercel project settings; Render variables belong in the Render service settings. For local Vite development, the API variable is optional and defaults to `http://127.0.0.1:8000`; if set locally, provide it to Vite in `frontend/.env.local`. Never put production secrets or credentials in the repository.
+
+### Local Docker check
+
+From the repository root, build and run the backend container:
+
+```powershell
+docker build -t frame-shift-backend .\backend
+docker run --rm -p 8000:8000 -e PORT=8000 frame-shift-backend
+```
+
+In another terminal, open `http://127.0.0.1:8000/api/health`. FFmpeg and ffprobe versions plus H.264/AAC encoder availability are checked during image build.
 
 ## Supported media and controls
 
@@ -172,7 +212,7 @@ Expected output streams are H.264 video (`yuv420p`) and AAC audio, with `audio_p
 
 - Codec support depends on the local OpenCV build; install FFmpeg for the most reliable video input and browser-compatible H.264 output.
 - Video transformations run during the API request. Large or long videos can take time and use substantial CPU/disk; uploads are capped at 300 MB.
-- Completed video exports remain in `backend/outputs/` so they can be downloaded. Remove old exports manually to reclaim disk space.
+- Completed video exports remain in `backend/outputs/` locally until removed or the process/container is replaced. Render's filesystem is ephemeral; exports are not guaranteed to survive restarts or redeploys. The in-memory/local filesystem download design is intended for a single backend instance, not horizontally scaled services.
 - ASCII and binary output are raster images of characters, not editable text documents.
 
 ## Troubleshooting

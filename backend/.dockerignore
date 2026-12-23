@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+.venv/
+venv/
+outputs/
+*.mp4
+uploads/
+tmp/
+temp/
+*.tmp
+*.part
+.env
+.env.*
+!.env.example

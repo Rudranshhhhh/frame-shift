@@ -15,7 +15,10 @@ import {
 } from "lucide-react";
 import "./style.css";
 
-const API = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL
+  || (import.meta.env.DEV ? "http://127.0.0.1:8000" : "")
+).replace(/\/$/, "");
 const MAX_UPLOAD_BYTES = 300 * 1024 * 1024;
 const IMAGE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"]);
 const VIDEO_EXTENSIONS = new Set(["mp4", "mov", "avi", "mkv", "webm"]);
@@ -54,7 +57,7 @@ function App() {
   const kind = file ? mediaKind(file) : "";
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   const videoOutputUrl = result?.kind === "video"
-    ? `${API}${result.data.download_url}`
+    ? new URL(result.data.download_url, `${API_BASE_URL || window.location.origin}/`).toString()
     : "";
 
   useEffect(() => () => {
@@ -117,7 +120,7 @@ function App() {
     body.append("invert", String(invert));
 
     try {
-      const response = await fetch(`${API}/api/transform/${kind}`, { method: "POST", body });
+      const response = await fetch(`${API_BASE_URL}/api/transform/${kind}`, { method: "POST", body });
       if (!response.ok) {
         let message = `Transformation failed (${response.status}).`;
         try {
@@ -142,7 +145,7 @@ function App() {
       }
     } catch (requestError) {
       setError(requestError instanceof TypeError
-        ? `Could not connect to the FRAME//SHIFT API at ${API}. Start the backend and try again.`
+        ? `Could not connect to the FRAME//SHIFT API at ${API_BASE_URL || window.location.origin}. Start the backend and try again.`
         : requestError.message || "Transformation failed. Please try again.");
     } finally {
       setBusy(false);
